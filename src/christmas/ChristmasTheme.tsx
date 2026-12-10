@@ -1,5 +1,5 @@
 import type { CSSProperties, PropsWithChildren } from 'react';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { ChristmasAnnouncement } from './ChristmasAnnouncement';
 import { ChristmasSnow } from './ChristmasSnow';
 import { isChristmasThemeEnabled } from './config';
@@ -7,45 +7,16 @@ import './christmas.css';
 
 type ChristmasThemeContextValue = {
   enabled: boolean;
-  snowEnabled: boolean;
-  toggleSnow: () => void;
 };
 
 const ChristmasThemeContext = createContext<ChristmasThemeContextValue>({
   enabled: false,
-  snowEnabled: false,
-  toggleSnow: () => undefined,
 });
-
-const getStoredSnowPreference = () => {
-  if (typeof window === 'undefined') return true;
-
-  try {
-    return window.localStorage.getItem('lummina-christmas-snow') !== 'off';
-  } catch {
-    return true;
-  }
-};
 
 export const useChristmasTheme = () => useContext(ChristmasThemeContext);
 
 export const ChristmasTheme = ({ children }: PropsWithChildren) => {
   const enabled = isChristmasThemeEnabled();
-  const [snowEnabled, setSnowEnabled] = useState(getStoredSnowPreference);
-
-  const toggleSnow = () => {
-    setSnowEnabled((current) => !current);
-  };
-
-  useEffect(() => {
-    if (!enabled) return;
-
-    try {
-      window.localStorage.setItem('lummina-christmas-snow', snowEnabled ? 'on' : 'off');
-    } catch {
-      // Seasonal presentation should never fail because storage is unavailable.
-    }
-  }, [enabled, snowEnabled]);
 
   useEffect(() => {
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
@@ -68,14 +39,14 @@ export const ChristmasTheme = ({ children }: PropsWithChildren) => {
   } as CSSProperties;
 
   return (
-    <ChristmasThemeContext.Provider value={{ enabled, snowEnabled, toggleSnow }}>
+    <ChristmasThemeContext.Provider value={{ enabled }}>
       <div
         className="christmas-theme-root"
         data-christmas-theme={enabled ? 'enabled' : 'disabled'}
         style={themeStyle}
       >
         {enabled && <ChristmasAnnouncement />}
-        {enabled && snowEnabled && <ChristmasSnow />}
+        {enabled && <ChristmasSnow />}
         {children}
       </div>
     </ChristmasThemeContext.Provider>

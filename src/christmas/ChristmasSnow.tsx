@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 
-const snowflakes = Array.from({ length: 22 }, (_, index) => ({
+const snowflakes = Array.from({ length: 48 }, (_, index) => ({
   left: `${(index * 37 + 7) % 100}%`,
-  delay: `${(index * 0.73) % 8}s`,
-  duration: `${10 + ((index * 1.17) % 7)}s`,
-  size: `${0.28 + ((index * 0.09) % 0.28)}rem`,
-  drift: `${((index % 5) - 2) * 18}px`,
+  delay: `-${(index * 0.47) % 12}s`,
+  duration: `${12 + ((index * 1.17) % 9)}s`,
+  size: `${0.42 + ((index * 0.11) % 0.34)}rem`,
+  drift: `${((index % 7) - 3) * 22}px`,
 }));
 
 export const ChristmasSnow = () => (
@@ -22,7 +22,7 @@ export const ChristmasSnow = () => (
           '--christmas-snow-drift': flake.drift,
         } as CSSProperties}
       >
-        {index % 3 === 0 ? '✦' : '•'}
+        {index % 4 === 0 ? '❄' : index % 3 === 0 ? '✦' : '•'}
       </span>
     ))}
   </div>
