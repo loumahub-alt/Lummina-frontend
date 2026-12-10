@@ -9,7 +9,8 @@ type LogoProps = {
 export const Logo = ({ compact = false, variant = 'light' }: LogoProps) => (
   <TransitionLink
     to="/"
-    className="group inline-flex min-w-0 shrink-0 items-center gap-3"
+    className="christmas-logo-target group inline-flex min-w-0 shrink-0 items-center gap-3"
+    data-christmas-logo="true"
     aria-label={`${brand.name} home`}
   >
     <img

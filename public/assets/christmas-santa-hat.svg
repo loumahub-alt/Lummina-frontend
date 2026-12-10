@@ -1,0 +1,25 @@
+<svg width="240" height="220" viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="velvet" x1="48" y1="180" x2="178" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5F021F"/>
+      <stop offset="0.5" stop-color="#9B1833"/>
+      <stop offset="1" stop-color="#D14B58"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="45" y1="158" x2="191" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E6D1B7"/>
+      <stop offset="0.5" stop-color="#FFF8EA"/>
+      <stop offset="1" stop-color="#D6BEA0"/>
+    </linearGradient>
+    <filter id="shadow" x="8" y="6" width="222" height="211" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#1C0008" flood-opacity="0.34"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)" transform="rotate(-7 120 110)">
+    <path d="M38 162C57 135 83 84 131 28C140 18 151 22 151 35C150 65 166 101 199 134C210 145 202 160 187 165L58 183C44 185 31 174 38 162Z" fill="url(#velvet)"/>
+    <path d="M132 29C140 19 152 22 152 36C151 48 154 59 158 70C145 67 134 61 124 53C127 43 130 34 132 29Z" fill="#C83F51" opacity="0.62"/>
+    <path d="M39 157C72 151 119 145 177 143C194 142 207 148 204 159C202 169 191 176 176 178L57 190C42 191 30 181 31 171C32 165 35 160 39 157Z" fill="url(#fur)"/>
+    <path d="M45 164C76 161 119 155 174 153C187 152 196 155 198 160C190 168 180 171 165 173L61 181C52 181 44 177 42 172C41 169 42 166 45 164Z" fill="#FFF8EA" opacity="0.46"/>
+    <circle cx="140" cy="28" r="19" fill="url(#fur)"/>
+    <circle cx="135" cy="22" r="7" fill="#FFF8EA" opacity="0.62"/>
+  </g>
+</svg>

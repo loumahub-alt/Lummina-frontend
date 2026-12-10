@@ -27,6 +27,7 @@ import { servicePages } from './data/site';
 import { CookieConsentBanner } from './components/common/CookieConsentBanner';
 import { SiteDisclaimerBanner } from './components/common/SiteDisclaimerBanner';
 import { AdminApp } from './admin/AdminApp';
+import { ChristmasTheme } from './christmas';
 
 export const App = () => {
   usePageSeo();
@@ -37,42 +38,44 @@ export const App = () => {
   }
 
   return (
-    <TransitionProvider fixedChildren={<Header />}>
-      <div className="min-h-screen overflow-x-hidden bg-navy">
-        <ScrollToTop />
+    <ChristmasTheme>
+      <TransitionProvider fixedChildren={<Header />}>
+        <div className="min-h-screen overflow-x-hidden bg-navy">
+          <ScrollToTop />
 
-        <PageTransition>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/practice-areas" element={<PracticeAreasPage />} />
-            <Route path="/our-team" element={<AttorneysPage />} />
-            <Route path="/results" element={<ResultsPage />} />
-            <Route path="/insights" element={<InsightsPage />} />
-            <Route path="/insights/:slug" element={<InsightDetailPage />} />
-            <Route path="/consultation" element={<ConsultationPage />} />
-            <Route path="/how-we-work" element={<HowWeWorkPage />} />
-            <Route path="/external-counsel" element={<ExternalCounselPage />} />
-            <Route path="/resources" element={<ResourcesPage />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-            <Route path="/terms-of-use" element={<TermsOfUsePage />} />
-            <Route path="/professional-notice" element={<ProfessionalNoticePage />} />
-            <Route path="/search" element={<SearchPage />} />
-            {servicePages.map((page) => (
-              <Route
-                key={page.slug}
-                path={`/services/${page.slug}`}
-                element={<ServicePage page={page} />}
-              />
-            ))}
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </PageTransition>
+          <PageTransition>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/practice-areas" element={<PracticeAreasPage />} />
+              <Route path="/our-team" element={<AttorneysPage />} />
+              <Route path="/results" element={<ResultsPage />} />
+              <Route path="/insights" element={<InsightsPage />} />
+              <Route path="/insights/:slug" element={<InsightDetailPage />} />
+              <Route path="/consultation" element={<ConsultationPage />} />
+              <Route path="/how-we-work" element={<HowWeWorkPage />} />
+              <Route path="/external-counsel" element={<ExternalCounselPage />} />
+              <Route path="/resources" element={<ResourcesPage />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms-of-use" element={<TermsOfUsePage />} />
+              <Route path="/professional-notice" element={<ProfessionalNoticePage />} />
+              <Route path="/search" element={<SearchPage />} />
+              {servicePages.map((page) => (
+                <Route
+                  key={page.slug}
+                  path={`/services/${page.slug}`}
+                  element={<ServicePage page={page} />}
+                />
+              ))}
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </PageTransition>
 
-        <Footer />
-        <CookieConsentBanner />
-        <SiteDisclaimerBanner />
-      </div>
-    </TransitionProvider>
+          <Footer />
+          <CookieConsentBanner />
+          <SiteDisclaimerBanner />
+        </div>
+      </TransitionProvider>
+    </ChristmasTheme>
   );
 };

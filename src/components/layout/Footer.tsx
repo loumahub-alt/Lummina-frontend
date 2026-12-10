@@ -4,6 +4,7 @@ import { usePublicContact } from '../../hooks/usePublishedContent';
 import { Logo } from '../common/Logo';
 import { TransitionLink } from '../transitions';
 import { trackEvent } from '../../utils/analytics';
+import { ChristmasDecorations, ChristmasFooterMessage } from '../../christmas';
 
 export const Footer = () => {
   const contact = usePublicContact();
@@ -22,8 +23,9 @@ export const Footer = () => {
   };
 
   return (
-  <footer id="contact" className="border-t border-dark-line luxury-dark text-white">
-    <div className="container-shell grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.35fr_1fr_1.25fr]">
+  <footer id="contact" className="relative isolate border-t border-dark-line luxury-dark text-white">
+    <ChristmasDecorations placement="footer" />
+    <div className="container-shell relative z-10 grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.35fr_1fr_1.25fr]">
       <div>
         <Logo compact />
         <p className="mt-7 max-w-xs leading-7 text-muted">{brand.statement}</p>
@@ -92,7 +94,9 @@ export const Footer = () => {
       </div>
     </div>
 
-    <div className="border-t border-dark-line">
+    <ChristmasFooterMessage />
+
+    <div className="relative z-10 border-t border-dark-line">
       <div className="container-shell flex flex-col gap-5 py-6 text-sm text-muted md:flex-row md:items-center md:justify-between">
         <p>{brand.copyright}</p>
         <div className="flex flex-wrap gap-x-5 gap-y-2">

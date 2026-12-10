@@ -14,6 +14,7 @@ import { SectionHeading } from '../components/common/SectionHeading';
 import { mapPublishedPracticeAreas, mapPublishedStatistics, usePublishedCollection } from '../hooks/usePublishedContent';
 import { iconMap } from '../utils/icons';
 import { trackEvent } from '../utils/analytics';
+import { ChristmasDecorations } from '../christmas';
 
 export const HomePage = () => {
   const practiceAreaRecords = usePublishedCollection('practice-areas');
@@ -23,6 +24,7 @@ export const HomePage = () => {
 
   return <>
     <section className="relative isolate overflow-hidden border-b border-dark-line luxury-dark">
+      <ChristmasDecorations placement="hero" />
       <img
         src={images.columns.src}
         alt={images.columns.alt}
