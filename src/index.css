@@ -241,7 +241,7 @@
 
   .route-transition-overlay__content {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: flex;
     min-height: 220px;
     width: min(82vw, 520px);
@@ -304,6 +304,158 @@
     max-width: 128px;
     background: linear-gradient(90deg, transparent, rgba(255, 189, 61, 0.72), transparent);
   }
+
+  .christmas-loading-decorations {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .christmas-loading-decorations__lights {
+    position: absolute;
+    top: 0;
+    right: 7vw;
+    left: 7vw;
+    display: flex;
+    height: 46px;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-top: 1px solid rgba(247, 231, 206, 0.34);
+    border-radius: 50%;
+    opacity: 0.92;
+    transform: rotate(2deg);
+  }
+
+  .christmas-loading-decorations__greeting {
+    position: absolute;
+    top: 15%;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: rgba(255, 189, 61, 0.9);
+    font-size: clamp(0.62rem, 1.2vw, 0.75rem);
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .christmas-loading-decorations__greeting::before,
+  .christmas-loading-decorations__greeting::after {
+    content: '';
+    display: block;
+    width: clamp(2.5rem, 10vw, 7rem);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 189, 61, 0.72));
+  }
+
+  .christmas-loading-decorations__greeting::after {
+    background: linear-gradient(90deg, rgba(255, 189, 61, 0.72), transparent);
+  }
+
+  .christmas-loading-decorations__bulb {
+    display: block;
+    width: 8px;
+    height: 12px;
+    margin-top: 13px;
+    border-radius: 50% 50% 45% 45%;
+    box-shadow: 0 0 12px currentColor;
+    animation: christmas-light-glow 3.8s ease-in-out infinite;
+  }
+
+  .christmas-loading-decorations__bulb--gold {
+    color: #ffbd3d;
+    background: #ffbd3d;
+  }
+
+  .christmas-loading-decorations__bulb--champagne {
+    color: #f7e7ce;
+    background: #f7e7ce;
+    animation-delay: 1.2s;
+  }
+
+  .christmas-loading-decorations__bulb--green {
+    color: #6f9c76;
+    background: #6f9c76;
+    animation-delay: 2.2s;
+  }
+
+  .christmas-loading-decorations__snow {
+    position: absolute;
+    inset: 0;
+  }
+
+  .christmas-loading-decorations__flake {
+    position: absolute;
+    top: -8vh;
+    left: var(--christmas-loading-left);
+    color: rgba(255, 250, 241, 0.9);
+    font-size: var(--christmas-loading-size);
+    line-height: 1;
+    opacity: 0.82;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 0 14px rgba(247, 231, 206, 0.64);
+    animation: christmas-loading-snow-fall var(--christmas-loading-duration) linear var(--christmas-loading-delay) infinite;
+    will-change: transform;
+  }
+
+  .christmas-loading-decorations__sparkle {
+    position: absolute;
+    color: #ffbd3d;
+    font-family: Georgia, serif;
+    font-size: clamp(1rem, 2.7vw, 1.65rem);
+    text-shadow: 0 0 14px rgba(255, 189, 61, 0.8);
+    animation: christmas-sparkle-pulse 4.6s ease-in-out infinite;
+  }
+
+  .christmas-loading-decorations__sparkle--left {
+    top: 34%;
+    left: 15%;
+  }
+
+  .christmas-loading-decorations__sparkle--right {
+    right: 15%;
+    bottom: 30%;
+    animation-delay: 1.4s;
+  }
+
+  @keyframes christmas-loading-snow-fall {
+    0% {
+      opacity: 0.34;
+      transform: translate3d(0, -10vh, 0) rotate(0deg);
+    }
+    12% { opacity: 0.92; }
+    88% { opacity: 0.7; }
+    100% {
+      opacity: 0.34;
+      transform: translate3d(var(--christmas-loading-drift), 112vh, 0) rotate(220deg);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .christmas-loading-decorations__lights {
+      right: 8vw;
+      left: 8vw;
+    }
+
+    .christmas-loading-decorations__sparkle--left {
+      left: 9%;
+    }
+
+    .christmas-loading-decorations__sparkle--right {
+      right: 9%;
+    }
+
+    .christmas-loading-decorations__greeting {
+      top: 13%;
+      gap: 0.65rem;
+      font-size: 0.55rem;
+      letter-spacing: 0.14em;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -322,5 +474,15 @@
   .route-transition-shell[data-transition-phase='revealing'] {
     transform: none;
     opacity: 1;
+  }
+
+  .christmas-loading-decorations__flake,
+  .christmas-loading-decorations__bulb,
+  .christmas-loading-decorations__sparkle {
+    animation: none;
+  }
+
+  .christmas-loading-decorations__flake {
+    opacity: 0.52;
   }
 }
