@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react';
-import { CalendarDays, Check, ChevronDown, ChevronUp, Clock3, Copy, Eye, FileCode2, Image as ImageIcon, Save, Send, ShieldCheck, Upload, Users, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, ChevronUp, Clock3, Copy, Eye, FileCode2, FileText, Image as ImageIcon, Save, Send, ShieldCheck, Upload, Users, X } from 'lucide-react';
 import { api, ApiError, type DashboardData } from '../services/api';
 
 const surface = 'rounded-[3px] border border-[#5F021F]/10 bg-[#FFF9EF] shadow-[0_14px_45px_rgba(95,2,31,0.07)]';
@@ -119,31 +119,37 @@ const ConsultationDetails = ({ consultation, onClose, loading }: { consultation:
 
 type NewsletterTemplate = { subject: string; html: string; updatedAt: string | null };
 type NewsletterImage = Record<string, unknown>;
+type NewsletterDocument = Record<string, unknown>;
 
 export const LiveNewsletterPage = () => {
   const [items, setItems] = useState<Record<string, unknown>[] | null>(null);
   const [images, setImages] = useState<NewsletterImage[]>([]);
+  const [documents, setDocuments] = useState<NewsletterDocument[]>([]);
   const [template, setTemplate] = useState<NewsletterTemplate>({ subject: '', html: '', updatedAt: null });
   const [templateLoading, setTemplateLoading] = useState(true);
   const [imageUploading, setImageUploading] = useState(false);
+  const [documentUploading, setDocumentUploading] = useState(false);
   const [imageAlt, setImageAlt] = useState('');
   const [copiedImageId, setCopiedImageId] = useState('');
+  const [copiedDocumentId, setCopiedDocumentId] = useState('');
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [sending, setSending] = useState(false);
   const [templateDirty, setTemplateDirty] = useState(false);
   const [selectedRecipients, setSelectedRecipients] = useState<string[]>([]);
   const [imagesOpen, setImagesOpen] = useState(false);
+  const [documentsOpen, setDocumentsOpen] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.admin.newsletter(), api.admin.newsletterTemplate(), api.admin.newsletterImages()])
-      .then(([records, savedTemplate, imageRecords]) => {
+    Promise.all([api.admin.newsletter(), api.admin.newsletterTemplate(), api.admin.newsletterImages(), api.admin.newsletterDocuments().catch(() => [])])
+      .then(([records, savedTemplate, imageRecords, documentRecords]) => {
         if (!active) return;
         setItems(records);
         setImages(imageRecords);
+        setDocuments(documentRecords);
         setTemplate({ subject: savedTemplate.subject ?? '', html: savedTemplate.html ?? '', updatedAt: savedTemplate.updatedAt ?? null });
         setTemplateDirty(false);
       })
@@ -205,6 +211,64 @@ export const LiveNewsletterPage = () => {
     } catch {
       setError('The image URL could not be copied. Select and copy it manually.');
     }
+  };
+  const uploadNewsletterDocument = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+      setError('Choose a PDF guide.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError('PDF files must be 10MB or smaller.');
+      return;
+    }
+    const body = new FormData();
+    body.append('file', file);
+    setDocumentUploading(true);
+    setError('');
+    setMessage('');
+    try {
+      const uploaded = await api.admin.uploadNewsletterDocument(body);
+      setDocuments((current) => [uploaded, ...current]);
+      setMessage('PDF uploaded. Copy its URL and use it on the READ THE FULL GUIDE link in the HTML template.');
+    } catch (reason) {
+      setError(apiError(reason, 'Unable to upload the PDF guide.'));
+    } finally {
+      setDocumentUploading(false);
+    }
+  };
+  const copyDocumentUrl = async (document: NewsletterDocument) => {
+    const url = String(document.url ?? '').trim();
+    const id = String(document.id ?? document._id ?? url);
+    if (!url) {
+      setError('This PDF does not have a hosted URL.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedDocumentId(id);
+      window.setTimeout(() => setCopiedDocumentId((current) => current === id ? '' : current), 1800);
+    } catch {
+      setError('The PDF URL could not be copied. Select and copy it manually.');
+    }
+  };
+  const useDocumentForGuide = (document: NewsletterDocument) => {
+    const url = String(document.url ?? '').trim();
+    if (!url) {
+      setError('This PDF does not have a hosted URL.');
+      return;
+    }
+    const guideLink = /(<a\b[^>]*?href=["'])[^"']+(["'][^>]*>[\s\S]*?READ\s+THE\s+FULL\s+GUIDE[\s\S]*?<\/a>)/i;
+    if (!guideLink.test(template.html)) {
+      setError('The template does not contain a READ THE FULL GUIDE link. Copy the PDF URL and add it to the correct href manually.');
+      return;
+    }
+    setTemplate((current) => ({ ...current, html: current.html.replace(guideLink, '$1' + url + '$2') }));
+    setTemplateDirty(true);
+    setError('');
+    setMessage('PDF link inserted into READ THE FULL GUIDE. Save the template before sending.');
   };
   const updateTemplate = (key: 'subject' | 'html', value: string) => {
     setTemplate((current) => ({ ...current, [key]: value }));
@@ -395,6 +459,47 @@ export const LiveNewsletterPage = () => {
             ) : (
               <div className="mt-6 border border-dashed border-[#5F021F]/15 px-6 py-10 text-center text-sm text-ink/55"><ImageIcon className="mx-auto h-8 w-8 text-gold-dark" /><p className="mt-3">No newsletter images uploaded yet.</p></div>
             )}
+            </div>}
+          </section>
+
+          <section className={surface + ' mt-6 p-6 sm:p-8'}>
+            <div className="flex flex-col gap-4 border-b border-[#5F021F]/10 pb-6 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[0.13em] text-gold-dark">Newsletter assets</p>
+                <h2 className="mt-2 font-serif text-3xl text-bordeaux">PDF guide library</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/60">Upload a guide here to host it as an unlisted document. It will not be added to public Insights; anyone with the copied link can open it.</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => setDocumentsOpen((current) => !current)} aria-expanded={documentsOpen} aria-controls="newsletter-document-library" className="inline-flex min-h-11 items-center gap-2 border border-[#5F021F]/15 px-4 py-3 text-xs font-extrabold uppercase tracking-[0.08em] text-bordeaux hover:border-gold-dark hover:bg-gold/10">
+                  {documentsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}{documentsOpen ? 'Minimise library' : 'Expand library'} <span className="text-ink/45">({documents.length})</span>
+                </button>
+                <label className={`inline-flex min-h-11 items-center justify-center gap-2 border border-gold-dark px-4 py-3 text-xs font-extrabold uppercase tracking-[0.08em] text-gold-dark ${documentUploading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-gold/10'}`}>
+                  <Upload className="h-4 w-4" />{documentUploading ? 'Uploading…' : 'Upload PDF guide'}
+                  <input type="file" accept=".pdf,application/pdf" onChange={uploadNewsletterDocument} disabled={documentUploading} className="sr-only" />
+                </label>
+              </div>
+            </div>
+            {documentsOpen && <div id="newsletter-document-library">
+              <p className="mt-5 text-xs leading-5 text-ink/45">PDF only. Maximum file size is 10MB. After uploading, copy the hosted URL and replace the current href on the READ THE FULL GUIDE button in your HTML.</p>
+              {documents.length ? (
+                <div className="mt-6 max-h-[24rem] overflow-y-auto pr-1">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {documents.map((document, index) => {
+                      const url = String(document.url ?? '').trim();
+                      const documentId = String(document.id ?? document._id ?? url ?? index);
+                      return <article key={documentId} className="rounded-[3px] border border-[#5F021F]/10 bg-white/70 p-4">
+                        <div className="flex items-start gap-3"><FileText className="mt-0.5 h-6 w-6 shrink-0 text-gold-dark" /><div className="min-w-0"><p className="truncate text-sm font-bold text-bordeaux" title={String(document.originalName ?? '')}>{String(document.originalName ?? 'PDF guide')}</p><p className="mt-2 break-all text-xs leading-5 text-ink/55">{url || 'No hosted URL returned'}</p></div></div>
+                        <button type="button" onClick={() => void copyDocumentUrl(document)} className="mt-4 inline-flex min-h-10 items-center gap-2 border border-gold-dark px-3 py-2 text-xs font-extrabold uppercase tracking-[0.08em] text-gold-dark hover:bg-gold/10">
+                          {copiedDocumentId === documentId ? <><Check className="h-4 w-4" />Copied</> : <><Copy className="h-4 w-4" />Copy PDF URL</>}
+                        </button>
+                        <button type="button" onClick={() => useDocumentForGuide(document)} className="ml-2 mt-4 inline-flex min-h-10 items-center gap-2 border border-[#5F021F]/15 px-3 py-2 text-xs font-extrabold uppercase tracking-[0.08em] text-bordeaux hover:border-gold-dark hover:bg-gold/10">Use for guide link</button>
+                      </article>;
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-6 border border-dashed border-[#5F021F]/15 px-6 py-10 text-center text-sm text-ink/55"><FileText className="mx-auto h-8 w-8 text-gold-dark" /><p className="mt-3">No PDF guides uploaded yet.</p></div>
+              )}
             </div>}
           </section>
 

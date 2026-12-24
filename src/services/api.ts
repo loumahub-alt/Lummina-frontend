@@ -109,6 +109,8 @@ export const api = {
     sendNewsletter: (recipientEmails: string[] = []) => apiFetch<{ sent: number; recipients: number; batches: number; publicInsight: { id: string; slug: string } | null }>('/admin/newsletter/send', { method: 'POST', body: JSON.stringify({ recipientEmails }) }),
     newsletterImages: () => apiFetch<Array<Record<string, unknown>>>('/admin/newsletter/images'),
     uploadNewsletterImage: (body: FormData) => apiFetch<Record<string, unknown>>('/admin/newsletter/images', { method: 'POST', body }),
+    newsletterDocuments: () => apiFetch<Array<Record<string, unknown>>>('/admin/newsletter/documents'),
+    uploadNewsletterDocument: (body: FormData) => apiFetch<Record<string, unknown>>('/admin/newsletter/documents', { method: 'POST', body }),
     settings: (key: string) => apiFetch<Record<string, unknown>>('/admin/settings/' + key),
     saveSettings: (key: string, value: Record<string, unknown>) => apiFetch<Record<string, unknown>>('/admin/settings/' + key, { method: 'PUT', body: JSON.stringify({ value }) }),
     seo: () => apiFetch<Array<Record<string, unknown>>>('/admin/seo'),
