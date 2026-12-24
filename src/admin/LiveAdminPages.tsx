@@ -235,6 +235,7 @@ export const LiveNewsletterPage = () => {
       if (!html) throw new Error('Upload or enter an HTML template before saving.');
       if (html.length > 900000) throw new Error('The HTML template must be 900,000 characters or smaller.');
       if (/<script\b|\bon[a-z]+\s*=|javascript:/i.test(html)) throw new Error('Remove scripts, event handlers, or javascript links from the newsletter template.');
+      if (/position\s*:\s*(?:absolute|fixed)|z-index\s*:/i.test(html)) throw new Error('Use a table-based email layout. Absolute or fixed positioning can break in Gmail and Outlook mobile.');
       const savedTemplate = await api.admin.saveNewsletterTemplate({ subject, html });
       setTemplate({ subject: savedTemplate.subject, html: savedTemplate.html, updatedAt: savedTemplate.updatedAt });
       setTemplateDirty(false);
