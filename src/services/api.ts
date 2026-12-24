@@ -106,7 +106,7 @@ export const api = {
     newsletterTemplate: () => apiFetch<{ subject: string; html: string; updatedAt: string | null }>('/admin/newsletter/template'),
     saveNewsletterTemplate: (data: { subject: string; html: string }) => apiFetch<{ subject: string; html: string; updatedAt: string | null }>('/admin/newsletter/template', { method: 'PUT', body: JSON.stringify(data) }),
     publishNewsletter: () => apiFetch<{ id: string; slug: string; title: string; publishedAt: string }>('/admin/newsletter/publish', { method: 'POST', body: JSON.stringify({}) }),
-    sendNewsletter: () => apiFetch<{ sent: number; recipients: number; batches: number; publicInsight: { id: string; slug: string } | null }>('/admin/newsletter/send', { method: 'POST', body: JSON.stringify({}) }),
+    sendNewsletter: (recipientEmails: string[] = []) => apiFetch<{ sent: number; recipients: number; batches: number; publicInsight: { id: string; slug: string } | null }>('/admin/newsletter/send', { method: 'POST', body: JSON.stringify({ recipientEmails }) }),
     newsletterImages: () => apiFetch<Array<Record<string, unknown>>>('/admin/newsletter/images'),
     uploadNewsletterImage: (body: FormData) => apiFetch<Record<string, unknown>>('/admin/newsletter/images', { method: 'POST', body }),
     settings: (key: string) => apiFetch<Record<string, unknown>>('/admin/settings/' + key),

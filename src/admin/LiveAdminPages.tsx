@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react';
-import { CalendarDays, Check, Clock3, Copy, Eye, FileCode2, Image as ImageIcon, Save, Send, ShieldCheck, Upload, Users, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, ChevronUp, Clock3, Copy, Eye, FileCode2, Image as ImageIcon, Save, Send, ShieldCheck, Upload, Users, X } from 'lucide-react';
 import { api, ApiError, type DashboardData } from '../services/api';
 
 const surface = 'rounded-[3px] border border-[#5F021F]/10 bg-[#FFF9EF] shadow-[0_14px_45px_rgba(95,2,31,0.07)]';
@@ -132,6 +132,8 @@ export const LiveNewsletterPage = () => {
   const [publishing, setPublishing] = useState(false);
   const [sending, setSending] = useState(false);
   const [templateDirty, setTemplateDirty] = useState(false);
+  const [selectedRecipients, setSelectedRecipients] = useState<string[]>([]);
+  const [imagesOpen, setImagesOpen] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
@@ -155,6 +157,11 @@ export const LiveNewsletterPage = () => {
   }, []);
 
   const subscribed = (items ?? []).filter((item) => item.status === 'subscribed');
+  const toggleRecipient = (email: string) => {
+    setSelectedRecipients((current) => current.includes(email)
+      ? current.filter((item) => item !== email)
+      : [...current, email]);
+  };
   const uploadNewsletterImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.currentTarget.value = '';
@@ -243,12 +250,15 @@ export const LiveNewsletterPage = () => {
       setError('Save the newsletter template before sending it.');
       return;
     }
-    if (!window.confirm('Send this newsletter to every subscribed email address?')) return;
+    const targetDescription = selectedRecipients.length
+      ? selectedRecipients.length + ' selected recipient' + (selectedRecipients.length === 1 ? '' : 's')
+      : 'every subscribed email address';
+    if (!window.confirm('Send this newsletter to ' + targetDescription + '?')) return;
     setSending(true);
     setError('');
     setMessage('');
     try {
-      const result = await api.admin.sendNewsletter();
+      const result = await api.admin.sendNewsletter(selectedRecipients);
       setMessage('Newsletter queued for ' + result.sent + ' subscribed recipient' + (result.sent === 1 ? '' : 's') + (result.publicInsight ? ' and added to public Insights.' : '.'));
     } catch (reason) {
       setError(apiError(reason, 'Unable to send the newsletter.'));
@@ -325,7 +335,7 @@ export const LiveNewsletterPage = () => {
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <button type="button" onClick={() => void saveTemplate()} disabled={saving || publishing || sending} className="inline-flex min-h-11 items-center gap-2 border border-bordeaux bg-bordeaux px-5 py-3 text-xs font-extrabold uppercase tracking-[0.1em] text-gold-bright disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-4 w-4" />{saving ? 'Saving…' : 'Save template'}</button>
                   <button type="button" onClick={() => void publishToInsights()} disabled={saving || publishing || sending || templateDirty || !template.html.trim() || !template.subject.trim()} className="inline-flex min-h-11 items-center gap-2 border border-gold-dark px-5 py-3 text-xs font-extrabold uppercase tracking-[0.1em] text-gold-dark disabled:cursor-not-allowed disabled:opacity-50"><Eye className="h-4 w-4" />{publishing ? 'Publishing…' : 'Publish to Insights'}</button>
-                  <button type="button" onClick={() => void sendNewsletter()} disabled={saving || publishing || sending || templateDirty || !template.html.trim() || !template.subject.trim()} className="inline-flex min-h-11 items-center gap-2 border border-gold-dark px-5 py-3 text-xs font-extrabold uppercase tracking-[0.1em] text-gold-dark disabled:cursor-not-allowed disabled:opacity-50"><Send className="h-4 w-4" />{sending ? 'Sending…' : 'Send to subscribers'}</button>
+                  <button type="button" onClick={() => void sendNewsletter()} disabled={saving || publishing || sending || templateDirty || !template.html.trim() || !template.subject.trim()} className="inline-flex min-h-11 items-center gap-2 border border-gold-dark px-5 py-3 text-xs font-extrabold uppercase tracking-[0.1em] text-gold-dark disabled:cursor-not-allowed disabled:opacity-50"><Send className="h-4 w-4" />{sending ? 'Sending…' : selectedRecipients.length ? 'Send to selected' : 'Send to subscribers'}</button>
                 </div>
                 {templateDirty && <p className="mt-3 text-xs text-gold-dark">Save the template before publishing or sending.</p>}
                 {template.updatedAt && <p className="mt-3 text-xs text-ink/45">Last saved {dateText(template.updatedAt)}</p>}
@@ -344,15 +354,22 @@ export const LiveNewsletterPage = () => {
                 <h2 className="mt-2 font-serif text-3xl text-bordeaux">Image library</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/60">Upload an image to Cloudinary, then copy its hosted URL into an <code className="rounded bg-[#5F021F]/[.06] px-1.5 py-0.5 text-xs text-bordeaux">&lt;img src=&quot;...&quot;&gt;</code> tag in your newsletter HTML.</p>
               </div>
-              <label className={`inline-flex min-h-11 items-center justify-center gap-2 border border-gold-dark px-4 py-3 text-xs font-extrabold uppercase tracking-[0.08em] text-gold-dark ${imageUploading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-gold/10'}`}>
-                <Upload className="h-4 w-4" />{imageUploading ? 'Uploading…' : 'Upload image'}
-                <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onChange={uploadNewsletterImage} disabled={imageUploading} className="sr-only" />
-              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => setImagesOpen((current) => !current)} aria-expanded={imagesOpen} aria-controls="newsletter-image-library" className="inline-flex min-h-11 items-center gap-2 border border-[#5F021F]/15 px-4 py-3 text-xs font-extrabold uppercase tracking-[0.08em] text-bordeaux hover:border-gold-dark hover:bg-gold/10">
+                  {imagesOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}{imagesOpen ? 'Minimise library' : 'Expand library'} <span className="text-ink/45">({images.length})</span>
+                </button>
+                <label className={`inline-flex min-h-11 items-center justify-center gap-2 border border-gold-dark px-4 py-3 text-xs font-extrabold uppercase tracking-[0.08em] text-gold-dark ${imageUploading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-gold/10'}`}>
+                  <Upload className="h-4 w-4" />{imageUploading ? 'Uploading…' : 'Upload image'}
+                  <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onChange={uploadNewsletterImage} disabled={imageUploading} className="sr-only" />
+                </label>
+              </div>
             </div>
-            <label className="mt-5 block max-w-xl text-sm font-bold">Image alt text (optional)<input className={input} value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} placeholder="Describe the image for accessibility" /></label>
-            <p className="mt-2 text-xs leading-5 text-ink/45">JPG, PNG, or WebP only. Maximum file size is 10MB. Uploads are shared with the website media library.</p>
+            {imagesOpen && <div id="newsletter-image-library">
+              <label className="mt-5 block max-w-xl text-sm font-bold">Image alt text (optional)<input className={input} value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} placeholder="Describe the image for accessibility" /></label>
+              <p className="mt-2 text-xs leading-5 text-ink/45">JPG, PNG, or WebP only. Maximum file size is 10MB. Uploads are shared with the website media library.</p>
             {images.length ? (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-6 max-h-[38rem] overflow-y-auto pr-1">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {images.map((image, index) => {
                   const url = String(image.url ?? '').trim();
                   const imageId = String(image.id ?? image._id ?? url ?? index);
@@ -372,15 +389,18 @@ export const LiveNewsletterPage = () => {
                     </article>
                   );
                 })}
+                </div>
               </div>
             ) : (
               <div className="mt-6 border border-dashed border-[#5F021F]/15 px-6 py-10 text-center text-sm text-ink/55"><ImageIcon className="mx-auto h-8 w-8 text-gold-dark" /><p className="mt-3">No newsletter images uploaded yet.</p></div>
             )}
+            </div>}
           </section>
 
           <section className={surface + ' mt-6 overflow-hidden'}>
-            <div className="border-b border-[#5F021F]/10 px-5 py-4"><h2 className="font-serif text-2xl text-bordeaux">Subscriber records</h2><p className="mt-1 text-sm text-ink/55">Only records with subscribed status are included when sending.</p></div>
-            {items.map((item) => <div key={String(item.id ?? item._id ?? item.email)} className="flex flex-col gap-2 border-t border-[#5F021F]/8 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><span className="font-bold text-bordeaux">{String(item.email)}</span><span className="text-sm text-ink/55">{String(item.status)} · {dateText(item.consentedAt ?? item.createdAt)}</span></div>)}
+            <div className="flex flex-col gap-4 border-b border-[#5F021F]/10 px-5 py-4 sm:flex-row sm:items-start sm:justify-between"><div><h2 className="font-serif text-2xl text-bordeaux">Subscriber records</h2><p className="mt-1 text-sm text-ink/55">Select specific subscribed emails for the next send. If none are selected, the newsletter will go to every subscribed email.</p></div>{selectedRecipients.length > 0 && <button type="button" onClick={() => setSelectedRecipients([])} className="inline-flex min-h-10 items-center justify-center border border-[#5F021F]/15 px-3 py-2 text-xs font-extrabold uppercase tracking-[0.08em] text-gold-dark hover:border-gold-dark hover:bg-gold/10">Clear selection</button>}</div>
+            <div className="flex items-center justify-between gap-3 border-b border-[#5F021F]/8 bg-[#5F021F]/[.025] px-5 py-3 text-xs font-bold text-ink/55"><span>{selectedRecipients.length ? selectedRecipients.length + ' selected recipient' + (selectedRecipients.length === 1 ? '' : 's') : subscribed.length + ' subscribed recipients · all will receive if sent now'}</span>{selectedRecipients.length > 0 && <span className="text-gold-dark">Send button targets selection</span>}</div>
+            {items.map((item) => { const email = String(item.email ?? '').trim().toLowerCase(); const subscribedRecord = item.status === 'subscribed'; return <label key={String(item.id ?? item._id ?? item.email)} className={'flex flex-col gap-3 border-t border-[#5F021F]/8 px-5 py-4 sm:flex-row sm:items-center sm:justify-between ' + (subscribedRecord ? 'cursor-pointer hover:bg-[#5F021F]/[.02]' : 'opacity-65')}><span className="flex items-center gap-3"><input type="checkbox" checked={selectedRecipients.includes(email)} onChange={() => toggleRecipient(email)} disabled={!subscribedRecord || !email} className="h-4 w-4 accent-[#5F021F]" aria-label={'Select ' + email} /><span className="font-bold text-bordeaux">{String(item.email)}</span></span><span className="text-sm text-ink/55">{String(item.status)} · {dateText(item.consentedAt ?? item.createdAt)}</span></label>; })}
             {!items.length && <Empty text="No subscribers have been recorded." />}
           </section>
         </>
